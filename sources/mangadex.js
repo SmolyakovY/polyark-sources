@@ -75,13 +75,23 @@ const source = {
     params.append("translatedLanguage[]", "ru")
     params.set("includeExternalUrl", "0")
     params.set("order[chapter]", "asc")
+    params.set("order[publishAt]", "asc")
     const url =
       "https://api.mangadex.org/manga/" +
       encodeURIComponent(String(mangaId)) +
-      "/feed?" +
-      params.toString()
-    const data = await readJson(url)
-    return (data.data ?? [])
+      "/feed"
+    const releases = new Map()
+    let offset = 0
+    while (true) {
+      params.set("offset", String(offset))
+      const data = await readJson(url + "?" + params)
+      if (!Array.isArray(data.data)) throw new Error("Invalid MangaDex chapter feed")
+      for (const chapter of data.data) releases.set(chapter.id, chapter)
+      offset += data.data.length
+      if (offset >= data.total || (data.total == null && data.data.length < 100)) break
+      if (data.data.length === 0) throw new Error("Incomplete MangaDex chapter feed")
+    }
+    return [...releases.values()]
       .filter((chapter) => (chapter.attributes?.pages ?? 0) > 0 && !chapter.attributes?.externalUrl)
       .map((chapter) => ({
         id: chapter.id,
@@ -120,6 +130,12 @@ function mapManga(data) {
   return (data.data ?? []).map((manga) => ({
     id: manga.id,
     title: pickTitle(manga.attributes?.title) || manga.id,
+    altTitles: (manga.attributes?.altTitles ?? []).flatMap((entry) => Object.values(entry)),
+    externalIds: {
+      mangadex: manga.id,
+      anilist: manga.attributes?.links?.al,
+      mal: manga.attributes?.links?.mal,
+    },
     lang: manga.attributes?.originalLanguage,
     coverUrl: coverUrl(manga),
     year: manga.attributes?.year || undefined,
