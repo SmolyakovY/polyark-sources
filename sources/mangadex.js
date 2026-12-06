@@ -68,40 +68,15 @@ const source = {
     }
   },
 
-  async listChapters(mangaId) {
-    const params = new URLSearchParams()
-    params.set("limit", "100")
-    params.append("translatedLanguage[]", "en")
-    params.append("translatedLanguage[]", "ru")
-    params.set("includeExternalUrl", "0")
-    params.set("order[chapter]", "asc")
-    params.set("order[publishAt]", "asc")
-    const url =
-      "https://api.mangadex.org/manga/" +
-      encodeURIComponent(String(mangaId)) +
-      "/feed"
-    const releases = new Map()
-    let offset = 0
-    while (true) {
-      params.set("offset", String(offset))
-      const data = await readJson(url + "?" + params)
-      if (!Array.isArray(data.data)) throw new Error("Invalid MangaDex chapter feed")
-      for (const chapter of data.data) releases.set(chapter.id, chapter)
-      offset += data.data.length
-      if (offset >= data.total || (data.total == null && data.data.length < 100)) break
-      if (data.data.length === 0) throw new Error("Incomplete MangaDex chapter feed")
-    }
-    return [...releases.values()]
-      .filter((chapter) => (chapter.attributes?.pages ?? 0) > 0 && !chapter.attributes?.externalUrl)
-      .map((chapter) => ({
-        id: chapter.id,
-        mangaId: String(mangaId),
-        title: chapter.attributes?.title || undefined,
-        number: chapter.attributes?.chapter || undefined,
-        volume: chapter.attributes?.volume || undefined,
-        lang: chapter.attributes?.translatedLanguage,
-        publishedAt: chapter.attributes?.publishAt || undefined,
-      }))
+  async listChapters(mangaId, { includeExternal = false } = {}) {
+    const internal = chapterFeed(mangaId, false)
+    if (!includeExternal) return internal
+    // MangaDex returns external releases separately from chapters with pages.
+    const [readable, external] = await Promise.all([
+      internal,
+      chapterFeed(mangaId, true).catch(() => []),
+    ])
+    return [...new Map([...external, ...readable].map((chapter) => [chapter.id, chapter])).values()]
   },
 
   async listPages(chapterId) {
@@ -116,6 +91,45 @@ const source = {
       url: `${base}/data/${hash}/${file}`,
     }))
   },
+}
+
+async function chapterFeed(mangaId, includeExternal) {
+  const params = new URLSearchParams()
+  params.set("limit", "100")
+  params.append("translatedLanguage[]", "en")
+  params.append("translatedLanguage[]", "ru")
+  params.set("includeExternalUrl", includeExternal ? "1" : "0")
+  params.set("order[chapter]", "asc")
+  params.set("order[publishAt]", "asc")
+  const url =
+    "https://api.mangadex.org/manga/" +
+    encodeURIComponent(String(mangaId)) +
+    "/feed"
+  const releases = new Map()
+  let offset = 0
+  while (true) {
+    params.set("offset", String(offset))
+    const data = await readJson(url + "?" + params)
+    if (!Array.isArray(data.data)) throw new Error("Invalid MangaDex chapter feed")
+    for (const chapter of data.data) releases.set(chapter.id, chapter)
+    offset += data.data.length
+    if (offset >= data.total || (data.total == null && data.data.length < 100)) break
+    if (data.data.length === 0) throw new Error("Incomplete MangaDex chapter feed")
+  }
+  return [...releases.values()]
+    .filter((chapter) => chapter.attributes?.externalUrl
+      ? includeExternal
+      : (chapter.attributes?.pages ?? 0) > 0)
+    .map((chapter) => ({
+      id: chapter.id,
+      mangaId: String(mangaId),
+      title: chapter.attributes?.title || undefined,
+      number: chapter.attributes?.chapter || undefined,
+      volume: chapter.attributes?.volume || undefined,
+      lang: chapter.attributes?.translatedLanguage,
+      publishedAt: chapter.attributes?.publishAt || undefined,
+      externalUrl: chapter.attributes?.externalUrl || undefined,
+    }))
 }
 
 async function readJson(url) {
