@@ -39,6 +39,8 @@ const source = {
   async getMangaDetails(mangaId) {
     const params = new URLSearchParams()
     params.append("includes[]", "cover_art")
+    params.append("includes[]", "author")
+    params.append("includes[]", "artist")
     const data = await readJson(
       "https://api.mangadex.org/manga/" + encodeURIComponent(String(mangaId)) + "?" + params.toString(),
     )
@@ -61,6 +63,11 @@ const source = {
     return {
       title,
       altTitles,
+      authors: credits(manga, "author"),
+      artists: credits(manga, "artist"),
+      originalLanguage: attrs.originalLanguage,
+      related: (manga.relationships ?? []).filter((item) => item.type === "manga" && item.related)
+        .map((item) => ({ id: item.id, relation: item.related, title: pickTitle(item.attributes?.title) || undefined })),
       description: description || undefined,
       tags: (attrs.tags ?? []).map((tag) => tag.attributes?.name?.en).filter(Boolean),
       year: typeof attrs.year === "number" ? attrs.year : undefined,
@@ -101,6 +108,7 @@ async function chapterFeed(mangaId, includeExternal) {
   params.append("translatedLanguage[]", "en")
   params.append("translatedLanguage[]", "ru")
   params.set("includeExternalUrl", includeExternal ? "1" : "0")
+  params.append("includes[]", "scanlation_group")
   params.set("order[chapter]", "asc")
   params.set("order[publishAt]", "asc")
   const url =
@@ -130,8 +138,14 @@ async function chapterFeed(mangaId, includeExternal) {
       volume: chapter.attributes?.volume || undefined,
       lang: chapter.attributes?.translatedLanguage,
       publishedAt: chapter.attributes?.publishAt || undefined,
+      releaseGroup: credits(chapter, "scanlation_group").join(", ") || undefined,
       externalUrl: chapter.attributes?.externalUrl || undefined,
     }))
+}
+
+function credits(entity, type) {
+  return (entity.relationships ?? []).filter((item) => item.type === type)
+    .map((item) => item.attributes?.name).filter(Boolean)
 }
 
 async function readJson(url) {

@@ -65,6 +65,8 @@ export default {
     const root = await documentAt(`/titles/${id}/?page=1`)
     return {
       title: text(root, ".book-box .title"),
+      format: { Series: "Серия", "One-shot": "Ваншот" }[text(root, ".book-submit-type")],
+      originalLanguage: text(root, ".book-locale")?.toLowerCase(),
       description: text(root, "[data-description-area]"),
       coverUrl: cover(root.querySelector(".book-box .cover img")?.getAttribute("data-src")),
     }

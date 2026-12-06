@@ -25,6 +25,11 @@ function text(root, selector) {
   return root.querySelector(selector)?.textContent.trim()
 }
 
+function credits(root, role) {
+  return Array.from(root.querySelectorAll(`.manga-details__row--${role} .manga-details__name`),
+    (node) => node.textContent.trim()).filter(Boolean)
+}
+
 async function request(path) {
   const response = await fetch(origin + path)
   if (!response.ok) throw new Error("MangaBuff " + response.status)
@@ -70,6 +75,9 @@ export default {
     const root = await documentAt("/manga/" + id)
     return {
       title: text(root, ".manga__name, .manga-mobile__name"),
+      format: text(root, ".manga__middle-links a:first-child, .manga-mobile__info a:first-child"),
+      authors: credits(root, "author"),
+      artists: credits(root, "artist"),
       altTitles: Array.from(root.querySelectorAll(".manga__name-alt span, .manga-mobile__name-alt span"),
         (node) => node.textContent.trim()).filter(Boolean),
       description: text(root, ".manga__description, .manga-mobile__description"),

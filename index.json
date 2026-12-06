@@ -14,7 +14,7 @@
         ".mangadex.network"
       ],
       "file": "sources/mangadex.js",
-      "sha256": "d4bba56781df174ea61483b7d9e671743ecf2fb988d57adcf6f905c4259314c2"
+      "sha256": "869e8dccd87f403a1425d020098d3ede331fef08fc6bf928dbec0cf4dec01ba5"
     },
     {
       "id": "guya",
@@ -53,7 +53,7 @@
         ".mangadex.network"
       ],
       "file": "sources/mangadex-adult.js",
-      "sha256": "5052533144151732c9df464c502b908db39fea7618a67dc717a81657ff4554bb"
+      "sha256": "204981032183a4028056d58dedb8e84fc9e74c464a468f84f5b7c3e86f26749b"
     },
     {
       "id": "mangaplus-creators",
@@ -66,7 +66,7 @@
         "assets.mangaplus-creators.jp"
       ],
       "file": "sources/mangaplus-creators.js",
-      "sha256": "f54a127c5c1f5c50592396577b51191750e88ed9732b6ea3c8d7c60565146ee4"
+      "sha256": "56b1449220b45b859bad61956edfe212704673d812a8d5103af06c790e036eac"
     },
     {
       "id": "mangabuff",
@@ -79,7 +79,7 @@
         ".mangabuff.ru"
       ],
       "file": "sources/mangabuff.js",
-      "sha256": "029c456b87db623ff6cfb10302bf38fc4ed1b8a9d325fb29f05cf8176977dc06"
+      "sha256": "c086b672968348ecbaa4c5210fef9448d50cc780b8d709b849f28530526ea023"
     }
   ]
 }
