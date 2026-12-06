@@ -39,6 +39,21 @@
       ],
       "file": "sources/dynasty.js",
       "sha256": "dcc01f203e1ba66ceec961157116e3875dc0de5c663c736d43b25052a36e64f8"
+    },
+    {
+      "id": "mangadex-adult",
+      "name": "MangaDex 18+",
+      "langs": [
+        "en",
+        "ru"
+      ],
+      "hosts": [
+        "api.mangadex.org",
+        "uploads.mangadex.org",
+        ".mangadex.network"
+      ],
+      "file": "sources/mangadex-adult.js",
+      "sha256": "5052533144151732c9df464c502b908db39fea7618a67dc717a81657ff4554bb"
     }
   ]
 }
