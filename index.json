@@ -15,6 +15,30 @@
       ],
       "file": "sources/mangadex.js",
       "sha256": "52bbaf44196ed78df8394799da804c6e1b5237beeaf8e7f1e4fbd706469267d6"
+    },
+    {
+      "id": "guya",
+      "name": "Guya",
+      "langs": [
+        "en"
+      ],
+      "hosts": [
+        "guya.cubari.moe"
+      ],
+      "file": "sources/guya.js",
+      "sha256": "be9094763a924cdf5a5a01f9265abca243a63f1d6f69dc376c291c56a74a3ac2"
+    },
+    {
+      "id": "dynasty",
+      "name": "Dynasty Scans",
+      "langs": [
+        "en"
+      ],
+      "hosts": [
+        "dynasty-scans.com"
+      ],
+      "file": "sources/dynasty.js",
+      "sha256": "dcc01f203e1ba66ceec961157116e3875dc0de5c663c736d43b25052a36e64f8"
     }
   ]
 }
