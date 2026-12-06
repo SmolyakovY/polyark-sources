@@ -54,6 +54,32 @@
       ],
       "file": "sources/mangadex-adult.js",
       "sha256": "5052533144151732c9df464c502b908db39fea7618a67dc717a81657ff4554bb"
+    },
+    {
+      "id": "mangaplus-creators",
+      "name": "MANGA Plus Creators",
+      "langs": [
+        "en"
+      ],
+      "hosts": [
+        "mangaplus-creators.jp",
+        "assets.mangaplus-creators.jp"
+      ],
+      "file": "sources/mangaplus-creators.js",
+      "sha256": "f54a127c5c1f5c50592396577b51191750e88ed9732b6ea3c8d7c60565146ee4"
+    },
+    {
+      "id": "mangabuff",
+      "name": "MangaBuff",
+      "langs": [
+        "ru"
+      ],
+      "hosts": [
+        "mangabuff.ru",
+        ".mangabuff.ru"
+      ],
+      "file": "sources/mangabuff.js",
+      "sha256": "029c456b87db623ff6cfb10302bf38fc4ed1b8a9d325fb29f05cf8176977dc06"
     }
   ]
 }
